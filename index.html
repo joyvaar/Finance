@@ -13,7 +13,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Mis finanzas</title>
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#0a1122);--ink:light-dark(#0b1020,#eef1f8);--soft:light-dark(#5b6070,#a7b0c4);--navy:#1b2a4e;--nvl:light-dark(#1b2a4e,#9fb4e8);--green:light-dark(#1b2a4e,#4a6cb8);--gdk:light-dark(#1b2a4e,#9fb4e8);--nv2:light-dark(#9fb0d4,#3a4a6e);--mist:light-dark(#edf1f8,#141f38);--line:light-dark(#e1e5ee,#24304d);--red:light-dark(#d1344b,#ff6b80);--redbg:light-dark(#fdecef,#3a1219);--card:light-dark(#fff,#0f182e)}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0a1122);--ink:light-dark(#0b1020,#eef1f8);--soft:light-dark(#5b6070,#a7b0c4);--navy:#1b2a4e;--btn:light-dark(#1b2a4e,#4a6cb8);--nvl:light-dark(#1b2a4e,#9fb4e8);--green:light-dark(#1b2a4e,#4a6cb8);--gdk:light-dark(#1b2a4e,#9fb4e8);--nv2:light-dark(#9fb0d4,#3a4a6e);--mist:light-dark(#edf1f8,#141f38);--line:light-dark(#e1e5ee,#24304d);--red:light-dark(#d1344b,#ff6b80);--redbg:light-dark(#fdecef,#3a1219);--card:light-dark(#fff,#0f182e)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:20px}
@@ -34,7 +34,7 @@ main section{padding:22px 0 4px}
 .tipo{display:grid;grid-template-columns:1fr 1fr;background:var(--card);border-radius:12px;padding:4px;gap:4px}
 .tipo label{text-align:center;padding:10px;border-radius:9px;cursor:pointer;font-weight:600;min-height:44px}
 .tipo input{position:absolute;opacity:0}
-.tipo label:has(input:checked){background:var(--navy);color:#fff}
+.tipo label:has(input:checked){background:var(--btn);color:#fff}
 .tipo label:has(#t-ing:checked){background:var(--green);color:#fff}
 .tipo label:has(input:focus-visible){outline:3px solid var(--nvl);outline-offset:2px}
 .f label,.f>span{display:block;font-size:13px;font-weight:600;margin-bottom:4px;color:var(--soft)}
@@ -43,7 +43,7 @@ input,select,button{font:inherit;font-size:16px}
 input:focus,select:focus,button:focus-visible,summary:focus-visible{outline:3px solid var(--nvl);outline-offset:1px}
 .row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
 button{min-height:44px;border:0;border-radius:10px;padding:8px 14px;cursor:pointer;font-weight:600}
-.primary{background:var(--navy);color:#fff}
+.primary{background:var(--btn);color:#fff}
 .go{background:var(--green);color:#fff}
 .ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
 .mini{min-height:40px;padding:4px 10px;font-size:14px;background:transparent;color:var(--soft);border:1px solid var(--line)}
@@ -55,7 +55,7 @@ details.add summary::-webkit-details-marker{display:none}
 details.add[open] summary{border-bottom:1px dashed var(--line)}
 details.add .box{background:transparent}
 .mes{display:flex;align-items:center;gap:8px;margin-bottom:14px}
-.mes h2{margin:0;flex:1;text-align:center;text-transform:capitalize;font-size:19px}
+.mes h2{margin:0;flex:1;text-align:center;font-size:19px}
 .mes button{min-width:44px;background:var(--mist);color:var(--ink)}
 .bars{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;align-items:end;height:170px;border-bottom:1px solid var(--line);padding-top:16px}
 .col{display:flex;gap:3px;align-items:end;height:100%;justify-content:center;cursor:pointer;border-radius:8px}
@@ -326,7 +326,7 @@ const mx0=new Intl.NumberFormat("es-MX",{style:"currency",currency:"MXN",maximum
 const pad=n=>String(n).padStart(2,"0");
 const hoy=()=>{const d=new Date();return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())};
 const ym=s=>s.slice(0,7);
-const mesNombre=(k,corto)=>{const [y,m]=k.split("-").map(Number);return new Date(y,m-1,1).toLocaleDateString("es-MX",corto?{month:"short"}:{month:"long",year:"numeric"})};
+const mesNombre=(k,corto)=>{const [y,m]=k.split("-").map(Number);return new Date(y,m-1,1).toLocaleDateString("es-MX",corto?{month:"short"}:{month:"long",year:"numeric"}).replace(/^./,c=>c.toUpperCase())};
 const sumaMes=(k,n)=>{let [y,m]=k.split("-").map(Number);m+=n;while(m<1){m+=12;y--}while(m>12){m-=12;y++}return y+"-"+pad(m)};
 const diasMes=k=>{const [y,m]=k.split("-").map(Number);return new Date(y,m,0).getDate()};
 const fCorta=s=>new Date(s+"T12:00").toLocaleDateString("es-MX",{weekday:"short",day:"numeric",month:"short"});
