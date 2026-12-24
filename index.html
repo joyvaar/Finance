@@ -159,6 +159,12 @@ nav a.on{background:linear-gradient(135deg,#24407e,#3a6bd1);color:#fff}
 .toast{background:var(--grad)}.toast button{background:#5aa9ff}
 li.it{border-bottom-color:var(--line)}
 .pos{color:var(--gdk)}
+
+/* ---- iPhone: zona de la hora / isla ---- */
+body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top);background:#16244a;z-index:6;pointer-events:none}
+#v-pagos>.wrap,#v-ahorros>.wrap,#v-prestamo>.wrap,#v-inversion>.wrap{padding-top:env(safe-area-inset-top)}
+.wrap{padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}
+.vista>.wrap>section:first-child>h2:first-child{font-size:26px;padding-top:6px}
 </style>
 </head>
 <body>
