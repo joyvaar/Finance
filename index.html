@@ -4,12 +4,13 @@
 <meta charset="utf-8">
 <meta name="theme-color" content="#16244a">
 <link rel="manifest" href="manifest.json">
+<script>if(/iP(hone|ad|od)/.test(navigator.userAgent)&&(navigator.standalone||matchMedia("(display-mode: standalone)").matches))document.documentElement.classList.add("ios")</script>
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mis finanzas">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Mis finanzas</title>
 <style>
@@ -161,8 +162,10 @@ li.it{border-bottom-color:var(--line)}
 .pos{color:var(--gdk)}
 
 /* ---- iPhone: zona de la hora / isla ---- */
-body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top);background:#16244a;z-index:6;pointer-events:none}
-#v-pagos>.wrap,#v-ahorros>.wrap,#v-prestamo>.wrap,#v-inversion>.wrap{padding-top:env(safe-area-inset-top)}
+:root{--st:env(safe-area-inset-top,0px)}html.ios{--st:max(env(safe-area-inset-top,0px),54px)}
+body::before{content:"";position:fixed;top:0;left:0;right:0;height:var(--st);background:var(--bg);z-index:6;pointer-events:none}
+.band{padding-top:calc(18px + var(--st))}
+#v-pagos>.wrap,#v-ahorros>.wrap,#v-prestamo>.wrap,#v-inversion>.wrap{padding-top:var(--st)}
 .wrap{padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}
 .vista>.wrap>section:first-child>h2:first-child{font-size:26px;padding-top:6px}
 </style>
