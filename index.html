@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="theme-color" content="#1b2a4e">
+<meta name="theme-color" content="#16244a">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -116,6 +116,44 @@ nav a.on{color:var(--nvl);background:var(--mist)}
 .toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--navy);color:#fff;padding:8px 10px 8px 16px;border-radius:12px;display:none;gap:12px;align-items:center;z-index:9;max-width:calc(100% - 32px)}
 .toast.on{display:flex}.toast button{background:#4a6cb8;color:#fff;min-height:36px}
 @media(prefers-reduced-motion:no-preference){.col i,.tr div{transition:height .3s,width .3s}}
+
+/* ---- tema azul ---- */
+:root{--bg:light-dark(#f3f6fc,#0a1122);--card:light-dark(#fff,#121c35);--mist:light-dark(#e8effb,#18264a);--line:light-dark(#dfe6f3,#25345a);--sky:#5aa9ff;--royal:#3a6bd1;--grad:linear-gradient(135deg,#16244a 0%,#24407e 55%,#3a6bd1 100%);--shadow:0 2px 14px light-dark(rgba(27,42,78,.08),rgba(0,0,0,.35));--green:light-dark(#3a6bd1,#5aa9ff);--gdk:light-dark(#24407e,#8cc4ff);--nv2:light-dark(#b9cdf0,#2f4677);--btn:light-dark(#24407e,#3a6bd1)}
+.band{background:radial-gradient(circle at 92% 8%,rgba(90,169,255,.45),transparent 38%),radial-gradient(circle at 5% 110%,rgba(90,169,255,.25),transparent 40%),var(--grad);border-radius:0 0 26px 26px}
+.big{letter-spacing:-.02em}
+.figs{border-top-color:rgba(255,255,255,.22)}
+.figs>div{background:rgba(255,255,255,.1);border-radius:12px;padding:8px 10px}
+.prox{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.18)}.prox a{color:#bfe0ff}
+.box,.fondo{background:var(--card);box-shadow:var(--shadow);border:0}
+details.add{background:var(--card);border:1px solid var(--line);border-style:solid;box-shadow:var(--shadow)}
+details.add summary{color:var(--gdk)}
+.box[style*="--navy"]{background:radial-gradient(circle at 90% 0,rgba(90,169,255,.4),transparent 45%),var(--grad)!important;box-shadow:0 8px 24px rgba(36,64,126,.3)}
+.primary{background:linear-gradient(135deg,#24407e,#3a6bd1);color:#fff}
+.go{background:linear-gradient(135deg,#2f5bc0,#5aa9ff);color:#fff}
+.tipo label:has(input:checked){background:linear-gradient(135deg,#24407e,#3a6bd1)}
+.kpis div{background:var(--card);box-shadow:var(--shadow)}
+.kpis div:first-child{background:linear-gradient(135deg,#e3edff,#cfe0ff);color:#24407e}
+.kpis div:first-child b{color:#16244a}
+:root[data-theme=dark] .kpis div:first-child{background:linear-gradient(135deg,#1d3366,#24407e);color:#bcd3ff}
+:root[data-theme=dark] .kpis div:first-child b{color:#fff}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .kpis div:first-child{background:linear-gradient(135deg,#1d3366,#24407e);color:#bcd3ff}:root:not([data-theme=light]) .kpis div:first-child b{color:#fff}}
+.tr{background:var(--mist)}
+.tr .g{background:linear-gradient(90deg,#3a6bd1,#5aa9ff)}
+.res div{background:var(--mist)}
+.res .gn{background:linear-gradient(135deg,#e3edff,#d3e4ff)}.res .gn b{color:#24407e}.res .gn{color:#3d5488}
+:root[data-theme=dark] .res .gn{background:linear-gradient(135deg,#1d3366,#24407e);color:#bcd3ff}:root[data-theme=dark] .res .gn b{color:#fff}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .res .gn{background:linear-gradient(135deg,#1d3366,#24407e);color:#bcd3ff}:root:not([data-theme=light]) .res .gn b{color:#fff}}
+.dia{background:var(--card);box-shadow:0 1px 3px light-dark(rgba(27,42,78,.08),rgba(0,0,0,.3))}
+.dia.ok{background:linear-gradient(135deg,#3a6bd1,#5aa9ff);color:#fff}
+.dia.hoy{box-shadow:inset 0 0 0 2px var(--royal)}
+.calley .b::before{background:linear-gradient(135deg,#3a6bd1,#5aa9ff)}.calley .c::before{box-shadow:inset 0 0 0 2px var(--royal)}
+.mes button{background:var(--card);box-shadow:var(--shadow)}
+h2{color:light-dark(#16244a,#e6eeff)}
+nav{background:light-dark(rgba(255,255,255,.92),rgba(18,28,53,.94));backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 -4px 20px light-dark(rgba(27,42,78,.08),rgba(0,0,0,.4));border-top:0}
+nav a.on{background:linear-gradient(135deg,#24407e,#3a6bd1);color:#fff}
+.toast{background:var(--grad)}.toast button{background:#5aa9ff}
+li.it{border-bottom-color:var(--line)}
+.pos{color:var(--gdk)}
 </style>
 </head>
 <body>
