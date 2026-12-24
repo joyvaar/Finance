@@ -117,6 +117,11 @@ nav a.on{color:var(--nvl);background:var(--mist)}
 .toast.on{display:flex}.toast button{background:#4a6cb8;color:#fff;min-height:36px}
 @media(prefers-reduced-motion:no-preference){.col i,.tr div{transition:height .3s,width .3s}}
 
+.chips{display:flex;flex-wrap:wrap;gap:6px}.chips.g7{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
+.chips label{display:flex;align-items:center;justify-content:center;min-height:44px;min-width:44px;padding:0 8px;border-radius:10px;background:var(--mist);color:var(--ink);font-weight:600;cursor:pointer;font-size:15px}
+.chips input{position:absolute;opacity:0;width:0;height:0}
+.chips label:has(input:checked){background:linear-gradient(135deg,#24407e,#3a6bd1);color:#fff}
+.chips label:has(input:focus-visible){outline:3px solid var(--sky)}
 /* ---- tema azul ---- */
 :root{--bg:light-dark(#f3f6fc,#0a1122);--card:light-dark(#fff,#121c35);--mist:light-dark(#e8effb,#18264a);--line:light-dark(#dfe6f3,#25345a);--sky:#5aa9ff;--royal:#3a6bd1;--grad:linear-gradient(135deg,#16244a 0%,#24407e 55%,#3a6bd1 100%);--shadow:0 2px 14px light-dark(rgba(27,42,78,.08),rgba(0,0,0,.35));--green:light-dark(#3a6bd1,#5aa9ff);--gdk:light-dark(#24407e,#8cc4ff);--nv2:light-dark(#b9cdf0,#2f4677);--btn:light-dark(#24407e,#3a6bd1)}
 .band{background:radial-gradient(circle at 92% 8%,rgba(90,169,255,.45),transparent 38%),radial-gradient(circle at 5% 110%,rgba(90,169,255,.25),transparent 40%),var(--grad);border-radius:0 0 26px 26px}
@@ -195,18 +200,21 @@ li.it{border-bottom-color:var(--line)}
   <section>
     <h2 id="pListTit">Lista de pagos</h2>
     <ul id="pLista"></ul>
-    <details class="add" id="pAdd"><summary>+ Agregar un pago mensual</summary>
+    <details class="add" id="pAdd"><summary>+ Agregar un pago</summary>
       <form class="box" id="pForm" autocomplete="off">
-        <div class="f"><label for="pNom">¿Qué pago es?</label><input id="pNom" type="text" maxlength="50" placeholder="Ej. Tarjeta del banco, luz, internet" required></div>
+        <div class="f"><label for="pNom">¿Qué pago es?</label><input id="pNom" type="text" maxlength="50" placeholder="Ej. Tarjeta del banco, luz, tanda" required></div>
         <div class="row2">
           <div class="f"><label for="pTipo">Tipo</label><select id="pTipo"><option>Deuda de banco</option><option>Servicio</option><option>Otro</option></select></div>
-          <div class="f"><label for="pDia">Día de pago</label><input id="pDia" type="number" inputmode="numeric" min="1" max="31" placeholder="Ej. 15" required></div>
+          <div class="f"><label for="pFrec">¿Cada cuándo?</label><select id="pFrec"><option value="mensual">Una vez al mes</option><option value="semanal">Cada semana</option><option value="dias">Varios días del mes</option></select></div>
         </div>
-        <div class="f"><label for="pMonto">Cantidad</label><input id="pMonto" type="number" inputmode="decimal" step="0.01" min="0.01" placeholder="$0.00" required></div>
+        <div class="f" id="frMensual"><label for="pDia">Día de pago</label><input id="pDia" type="number" inputmode="numeric" min="1" max="31" placeholder="Ej. 15"></div>
+        <div class="f" id="frSemanal" hidden><span>¿Qué días de la semana? (puedes elegir varios)</span><div class="chips g7" id="pSem"></div></div>
+        <div class="f" id="frDias" hidden><span>¿Qué días del mes? (toca todos los que quieras)</span><div class="chips g7" id="pDias"></div></div>
+        <div class="f"><label for="pMonto">Cantidad de cada pago</label><input id="pMonto" type="number" inputmode="decimal" step="0.01" min="0.01" placeholder="$0.00" required></div>
         <button class="primary" type="submit">Agregar pago</button>
       </form>
     </details>
-    <p class="nota">Cada pago se repite todos los meses. Si un mes cae en otra fecha o es otra cantidad, toca "Cambiar fecha de este mes" en ese pago. Si el día no existe en un mes (por ejemplo 31), se marca el último día.</p>
+    <p class="nota">Cada pago se repite todos los meses. Si un mes cae en otros días o es otra cantidad, toca "Cambiar días de este mes" en ese pago. Si el día no existe en un mes (por ejemplo 31), se marca el último día.</p>
   </section>
 </div></div>
 
@@ -367,7 +375,14 @@ function cal(mk,fn,sel){
 }
 
 /* ---------- inicio ---------- */
-const delMesPagos=(k)=>{const n=diasMes(k);return D.pagos.map(p=>{const f=p.fechas&&p.fechas[k],m=p.montos&&p.montos[k];return{...p,d:Math.min(f||p.dia,n),monto:m>0?m:p.monto,cambiado:!!(f||m>0),ok:!!(p.pagados&&p.pagados[k])}}).sort((a,b)=>a.d-b.d)};
+const SEM=["Lun","Mar","Mié","Jue","Vie","Sáb","Dom"];
+const diasBase=(p,k)=>{const n=diasMes(k),[y,m]=k.split("-").map(Number);let ds;
+  if(p.frec==="semanal"){ds=[];for(let d=1;d<=n;d++)if((p.semana||[]).includes((new Date(y,m-1,d).getDay()+6)%7))ds.push(d)}
+  else if(p.frec==="dias")ds=(p.lista||[]).map(d=>Math.min(d,n));
+  else ds=[Math.min(p.dia,n)];
+  return [...new Set(ds)].sort((a,b)=>a-b)};
+const diasDe=(p,k)=>{const n=diasMes(k);if(p.diasK&&Array.isArray(p.diasK[k]))return p.diasK[k].filter(d=>d>=1&&d<=n);if(p.fechas&&p.fechas[k])return[Math.min(p.fechas[k],n)];return diasBase(p,k)};
+const delMesPagos=(k)=>D.pagos.flatMap(p=>{const ds=diasDe(p,k),m=p.montos&&p.montos[k],uno=ds.length===1;return ds.map(d=>{const f=k+"-"+pad(d);return{...p,d,fecha:f,oid:p.id+"|"+f,monto:m>0?m:p.monto,cambiado:!!((p.diasK&&p.diasK[k])||(p.fechas&&p.fechas[k])||m>0),ok:!!(p.pagados&&(p.pagados[f]||(uno&&p.pagados[k])))}})}).sort((a,b)=>a.d-b.d||String(a.nombre).localeCompare(b.nombre))
 
 function rInicio(){
   const h=hoy(),k=ym(h),l=delMesPagos(k);
@@ -381,6 +396,7 @@ function rInicio(){
 }
 
 /* ---------- pagos ---------- */
+const frecTxt=p=>p.frec==="semanal"?"cada "+(p.semana||[]).map(i=>SEM[i]).join(", "):p.frec==="dias"?"días "+(p.lista||[]).join(", "):"día "+p.dia;
 function rPagos(){
   const l=delMesPagos(pMes);
   const tot=sum(l,p=>p.monto),pag=sum(l.filter(p=>p.ok),p=>p.monto);
@@ -388,9 +404,10 @@ function rPagos(){
   $("pMesTit").textContent=mesNombre(pMes);
   const h=hoy();
   $("pCal").innerHTML=cal(pMes,(ds,d)=>{const xs=l.filter(p=>p.d===d);if(!xs.length)return;const pend=xs.filter(p=>!p.ok);return{cls:pend.length?"pend":"ok",html:`<small>${esc(mx0.format(sum(xs,p=>p.monto)))}</small>`,aria:xs.map(p=>p.nombre+(p.ok?" pagado":" pendiente")).join(", ")}},pSel);
-  const vis=pSel?l.filter(p=>p.d===+pSel.slice(8)):l;
+  const vis=pSel?l.filter(p=>p.fecha===pSel):l;
   $("pListTit").textContent=pSel?"Pagos del "+fCorta(pSel):"Lista de pagos";
-  $("pLista").innerHTML=(pSel?`<li class="it"><button type="button" class="mini" id="pTodos">Ver todo el mes</button></li>`:"")+(vis.length?vis.map(p=>{const ds=pMes+"-"+pad(p.d);const tarde=!p.ok&&ds<h;return `<li class="it"><div><div>${esc(p.nombre)}</div><div class="d">${esc(p.tipo)} · día ${p.d}${p.cambiado?" (solo este mes)":""}${tarde?' · <span class="neg">atrasado</span>':""}</div></div><div class="m ${p.ok?"pos":tarde?"neg":""}">${esc(mx.format(p.monto))}</div><div class="acc"><button type="button" class="${p.ok?"mini":"go"}" data-pay="${esc(p.id)}">${p.ok?"Pagado ✓ (quitar)":"Marcar como pagado"}</button><button type="button" class="mini" data-pfe="${esc(p.id)}">Cambiar fecha de este mes</button><button type="button" class="mini" data-pdel="${esc(p.id)}">Borrar</button></div>${pEdit===p.id?`<div class="acc box" style="display:grid;gap:10px;padding:12px"><div class="row2"><div class="f"><label for="pfd">Día de pago en ${esc(mesNombre(pMes,1))}</label><input id="pfd" type="number" inputmode="numeric" min="1" max="${diasMes(pMes)}" value="${p.d}"></div><div class="f"><label for="pfm">Cantidad este mes</label><input id="pfm" type="number" inputmode="decimal" min="0.01" step="0.01" value="${p.monto}"></div></div><div class="btns"><button type="button" class="primary" data-pfs="${esc(p.id)}">Guardar</button><button type="button" class="ghost" data-pfx="1">Cancelar</button></div>${p.cambiado?`<button type="button" class="mini" data-pfr="${esc(p.id)}">Volver al día y cantidad normales (día ${Math.min(p.dia,diasMes(pMes))}, ${esc(mx0.format(D.pagos.find(x=>x.id===p.id).monto))})</button>`:""}</div>`:""}</li>`}).join(""):`<li class="vacio">${D.pagos.length?"No hay pagos este día.":"Aún no agregas pagos. Agrega tus deudas de banco y servicios abajo."}</li>`);
+  const n=diasMes(pMes);
+  $("pLista").innerHTML=(pSel?`<li class="it"><button type="button" class="mini" id="pTodos">Ver todo el mes</button></li>`:"")+(vis.length?vis.map(p=>{const tarde=!p.ok&&p.fecha<h;const orig=D.pagos.find(x=>x.id===p.id);const sel=diasDe(orig,pMes);return `<li class="it"><div><div>${esc(p.nombre)}</div><div class="d">${esc(fCorta(p.fecha))} · ${esc(p.tipo)} · ${esc(frecTxt(orig))}${p.cambiado?" (cambiado este mes)":""}${tarde?' · <span class="neg">atrasado</span>':""}</div></div><div class="m ${p.ok?"pos":tarde?"neg":""}">${esc(mx.format(p.monto))}</div><div class="acc"><button type="button" class="${p.ok?"mini":"go"}" data-pay="${esc(p.oid)}">${p.ok?"Pagado ✓ (quitar)":"Marcar como pagado"}</button><button type="button" class="mini" data-pfe="${esc(p.oid)}">Cambiar días de este mes</button><button type="button" class="mini" data-pdel="${esc(p.id)}">Borrar</button></div>${pEdit===p.oid?`<div class="acc box" style="display:grid;gap:10px;padding:12px"><div class="f"><span>Días de pago de "${esc(p.nombre)}" en ${esc(mesNombre(pMes))}</span><div class="chips g7" id="pfDias">${Array.from({length:n},(_,i)=>i+1).map(d=>`<label><input type="checkbox" value="${d}"${sel.includes(d)?" checked":""}>${d}</label>`).join("")}</div></div><div class="f"><label for="pfm">Cantidad de cada pago este mes</label><input id="pfm" type="number" inputmode="decimal" min="0.01" step="0.01" value="${p.monto}"></div><div class="btns"><button type="button" class="primary" data-pfs="${esc(p.id)}">Guardar</button><button type="button" class="ghost" data-pfx="1">Cancelar</button></div>${p.cambiado?`<button type="button" class="mini" data-pfr="${esc(p.id)}">Volver a lo normal (${esc(frecTxt(orig))}, ${esc(mx0.format(orig.monto))})</button>`:""}</div>`:""}</li>`}).join(""):`<li class="vacio">${D.pagos.length?"No hay pagos este día.":"Aún no agregas pagos. Agrega tus deudas de banco y servicios abajo."}</li>`);
 }
 $("pPrev").addEventListener("click",()=>{pMes=sumaMes(pMes,-1);pSel=null;pEdit=null;rPagos()});
 $("pNext").addEventListener("click",()=>{pMes=sumaMes(pMes,1);pSel=null;pEdit=null;rPagos()});
@@ -398,19 +415,29 @@ $("pCal").addEventListener("click",e=>{const b=e.target.closest("[data-dia]");if
 $("pLista").addEventListener("click",async e=>{
   if(e.target.id==="pTodos"){pSel=null;rPagos();return}
   const py=e.target.closest("[data-pay]"),dl=e.target.closest("[data-pdel]");
-  if(py){const p=D.pagos.find(x=>x.id===py.dataset.pay);if(!p)return;const pg={...(p.pagados||{})};if(pg[pMes])delete pg[pMes];else pg[pMes]=hoy();py.disabled=true;try{await put("pagos",{...p,pagados:pg})}catch(e){py.disabled=false}}
-  if(dl){const p=D.pagos.find(x=>x.id===dl.dataset.pdel);if(p)borrar([["pagos",p]],"Pago borrado").catch(()=>{})}
+  if(py){const [id,f]=py.dataset.pay.split("|");const p=D.pagos.find(x=>x.id===id);if(!p)return;const k=ym(f),uno=diasDe(p,k).length===1;const pg={...(p.pagados||{})};const ya=pg[f]||(uno&&pg[k]);if(ya){delete pg[f];delete pg[k]}else pg[f]=hoy();py.disabled=true;try{await put("pagos",{...p,pagados:pg})}catch(e){py.disabled=false}return}
+  if(dl){const p=D.pagos.find(x=>x.id===dl.dataset.pdel);if(p)borrar([["pagos",p]],"Pago borrado (todos sus días)").catch(()=>{});return}
   const fe=e.target.closest("[data-pfe]"),fs=e.target.closest("[data-pfs]"),fr=e.target.closest("[data-pfr]");
   if(e.target.closest("[data-pfx]")){pEdit=null;rPagos();return}
-  if(fe){pEdit=pEdit===fe.dataset.pfe?null:fe.dataset.pfe;rPagos();$("pfd")?.focus();return}
-  if(fs||fr){const p=D.pagos.find(x=>x.id===(fs||fr).dataset[fs?"pfs":"pfr"]);if(!p)return;const fechas={...(p.fechas||{})},montos={...(p.montos||{})};
-    if(fr){delete fechas[pMes];delete montos[pMes]}
-    else{const d=Math.round(num("pfd")),m=num("pfm");if(!(d>=1&&d<=diasMes(pMes))){$("pfd").focus();return}if(!(m>0)){$("pfm").focus();return}
-      if(d!==Math.min(p.dia,diasMes(pMes)))fechas[pMes]=d;else delete fechas[pMes];if(m!==p.monto)montos[pMes]=m;else delete montos[pMes]}
-    pEdit=null;try{await put("pagos",{...p,fechas,montos});aviso(fr?"Regresó a lo normal":"Fecha de "+mesNombre(pMes,1)+" guardada")}catch(e){}}
+  if(fe){pEdit=pEdit===fe.dataset.pfe?null:fe.dataset.pfe;rPagos();return}
+  if(fs||fr){const p=D.pagos.find(x=>x.id===(fs||fr).dataset[fs?"pfs":"pfr"]);if(!p)return;const diasK={...(p.diasK||{})},fechas={...(p.fechas||{})},montos={...(p.montos||{})};
+    delete fechas[pMes];
+    if(fr){delete diasK[pMes];delete montos[pMes]}
+    else{const ds=[...document.querySelectorAll("#pfDias input:checked")].map(i=>+i.value),m=num("pfm");if(!ds.length){aviso("Elige al menos un día");return}if(!(m>0)){$("pfm").focus();return}
+      const base=diasBase(p,pMes);if(ds.length===base.length&&ds.every((d,i)=>d===base[i]))delete diasK[pMes];else diasK[pMes]=ds;
+      if(m!==p.monto)montos[pMes]=m;else delete montos[pMes]}
+    pEdit=null;try{await put("pagos",{...p,diasK,fechas,montos});aviso(fr?"Regresó a lo normal":"Días de "+mesNombre(pMes,1)+" guardados")}catch(e){}}
 });
-$("pForm").addEventListener("submit",async e=>{e.preventDefault();const dia=Math.round(num("pDia")),monto=num("pMonto");if(!(dia>=1&&dia<=31)){$("pDia").focus();return}if(!(monto>0)){$("pMonto").focus();return}
-  try{await put("pagos",{id:nid("p"),nombre:$("pNom").value.trim(),tipo:$("pTipo").value,dia,monto,pagados:{},creado:Date.now()});$("pNom").value="";$("pDia").value="";$("pMonto").value="";$("pAdd").open=false;aviso("Pago agregado")}catch(e){}});
+$("pSem").innerHTML=SEM.map((d,i)=>`<label><input type="checkbox" name="psem" value="${i}">${d}</label>`).join("");
+$("pDias").innerHTML=Array.from({length:31},(_,i)=>`<label><input type="checkbox" name="pdias" value="${i+1}">${i+1}</label>`).join("");
+function frecUI(){const f=$("pFrec").value;$("frMensual").hidden=f!=="mensual";$("frSemanal").hidden=f!=="semanal";$("frDias").hidden=f!=="dias"}
+$("pFrec").addEventListener("change",frecUI);
+$("pForm").addEventListener("submit",async e=>{e.preventDefault();const frec=$("pFrec").value,monto=num("pMonto");const o={id:nid("p"),nombre:$("pNom").value.trim(),tipo:$("pTipo").value,frec,monto,pagados:{},creado:Date.now()};
+  if(frec==="mensual"){const dia=Math.round(num("pDia"));if(!(dia>=1&&dia<=31)){$("pDia").focus();return}o.dia=dia}
+  else if(frec==="semanal"){o.semana=[...document.querySelectorAll("input[name=psem]:checked")].map(i=>+i.value);if(!o.semana.length){aviso("Elige al menos un día de la semana");return}o.dia=1}
+  else{o.lista=[...document.querySelectorAll("input[name=pdias]:checked")].map(i=>+i.value);if(!o.lista.length){aviso("Elige al menos un día del mes");return}o.dia=o.lista[0]}
+  if(!(monto>0)){$("pMonto").focus();return}
+  try{await put("pagos",o);$("pForm").reset();frecUI();$("pAdd").open=false;aviso("Pago agregado")}catch(e){}});
 
 /* ---------- ahorros ---------- */
 function rAhorros(){
