@@ -124,49 +124,15 @@ nav a.on{color:var(--nvl);background:var(--mist)}
 <div class="vista on" id="v-inicio">
   <div class="band"><div class="wrap">
     <div class="top"><h1>Mis finanzas</h1><span class="estado" id="estado">Cargando tus datos…</span></div>
-    <div><div class="lbl">Saldo total (todo lo que has anotado)</div><div class="big" id="saldo">$0.00</div></div>
+    <div><div class="lbl" id="lFal">Te falta pagar este mes</div><div class="big" id="saldo">$0.00</div></div>
     <div class="figs">
-      <div><span id="lIn">Entró este mes</span><b id="fIn">$0</b></div>
-      <div><span id="lOut">Salió este mes</span><b id="fOut">$0</b></div>
-      <div><span id="lNet">Te quedó</span><b id="fNet">$0</b></div>
+      <div>Ahorrado<b id="fAh">$0</b></div>
+      <div>Te deben<b id="fDeb">$0</b></div>
+      <div>Generas al mes<b id="fInv">$0</b></div>
     </div>
     <div class="prox" id="prox" hidden></div>
   </div></div>
   <div class="wrap">
-    <section>
-      <h2 id="ftit">Anotar un movimiento</h2>
-      <form id="form" class="box" autocomplete="off">
-        <div class="tipo" role="radiogroup" aria-label="Tipo">
-          <label><input type="radio" name="tipo" id="t-gas" value="gasto" checked><span>Gasto</span></label>
-          <label><input type="radio" name="tipo" id="t-ing" value="ingreso"><span>Ingreso</span></label>
-        </div>
-        <div class="f"><label for="monto">Cantidad</label><input id="monto" type="number" inputmode="decimal" step="0.01" min="0.01" placeholder="$0.00" required></div>
-        <div class="row2">
-          <div class="f"><label for="cat">Categoría</label><select id="cat"></select></div>
-          <div class="f"><label for="fecha">Fecha</label><input id="fecha" type="date" required></div>
-        </div>
-        <div class="f"><label for="desc">Nota (opcional)</label><input id="desc" type="text" maxlength="80" placeholder="Ej. tacos con amigos"></div>
-        <div class="btns"><button class="primary" type="submit" id="guardar">Guardar</button><button class="ghost" type="button" id="cancelar" hidden>Cancelar</button></div>
-      </form>
-    </section>
-    <section>
-      <div class="mes"><button type="button" id="prev" aria-label="Mes anterior">‹</button><h2 id="mesTit">Mes</h2><button type="button" id="next" aria-label="Mes siguiente">›</button></div>
-      <div class="bars" id="bars"></div>
-      <div class="labs" id="labs"></div>
-      <div class="ley"><span>Ingresos</span><span>Gastos</span></div>
-    </section>
-    <section>
-      <h2>Presupuesto del mes</h2>
-      <div id="presu"></div>
-      <details class="add" id="presuEd"><summary>Ajustar mi presupuesto</summary>
-        <form class="box" id="presuForm"><div id="presuIns" class="row2"></div><button class="primary" type="submit">Guardar presupuesto</button></form>
-      </details>
-    </section>
-    <section>
-      <h2>Movimientos del mes</h2>
-      <input class="in" id="buscar" type="search" placeholder="Buscar por nota o categoría" aria-label="Buscar" style="margin-bottom:6px">
-      <ul id="lista"></ul>
-    </section>
     <section>
       <h2>Copia de seguridad</h2>
       <div class="box">
@@ -196,13 +162,13 @@ nav a.on{color:var(--nvl);background:var(--mist)}
         <div class="f"><label for="pNom">¿Qué pago es?</label><input id="pNom" type="text" maxlength="50" placeholder="Ej. Tarjeta del banco, luz, internet" required></div>
         <div class="row2">
           <div class="f"><label for="pTipo">Tipo</label><select id="pTipo"><option>Deuda de banco</option><option>Servicio</option><option>Otro</option></select></div>
-          <div class="f"><label for="pDia">Día del mes</label><input id="pDia" type="number" inputmode="numeric" min="1" max="31" placeholder="Ej. 15" required></div>
+          <div class="f"><label for="pDia">Día de pago</label><input id="pDia" type="number" inputmode="numeric" min="1" max="31" placeholder="Ej. 15" required></div>
         </div>
         <div class="f"><label for="pMonto">Cantidad</label><input id="pMonto" type="number" inputmode="decimal" step="0.01" min="0.01" placeholder="$0.00" required></div>
         <button class="primary" type="submit">Agregar pago</button>
       </form>
     </details>
-    <p class="nota">Cada pago se repite todos los meses. Si el día no existe en un mes (por ejemplo 31), se marca el último día.</p>
+    <p class="nota">Cada pago se repite todos los meses. Si un mes cae en otra fecha o es otra cantidad, toca "Cambiar fecha de este mes" en ese pago. Si el día no existe en un mes (por ejemplo 31), se marca el último día.</p>
   </section>
 </div></div>
 
@@ -337,7 +303,7 @@ const sum=(a,f)=>a.reduce((s,x)=>s+(f?f(x):x),0);
 const keyCat=c=>c.normalize("NFD").replace(/[^A-Za-z0-9]/g,"").toLowerCase();
 
 const D={};COLS.forEach(c=>D[c]=[]);
-let db=null,mes=ym(hoy()),pMes=mes,aMes=mes,pSel=null,aSel=null,editId=null,prId=null,ult=null,tt;
+let db=null,pEdit=null,mes=ym(hoy()),pMes=mes,aMes=mes,pSel=null,aSel=null,editId=null,prId=null,ult=null,tt;
 const LS=c=>"finanzas_"+c+"_v1";
 COLS.forEach(c=>{try{D[c]=JSON.parse(localStorage.getItem(LS(c))||"[]")}catch(e){}});
 
@@ -363,64 +329,18 @@ function cal(mk,fn,sel){
 }
 
 /* ---------- inicio ---------- */
-function llenarCats(){const t=document.querySelector("input[name=tipo]:checked").value;const v=$("cat").value;$("cat").innerHTML=CATS[t].map(c=>`<option>${esc(c)}</option>`).join("");if(CATS[t].includes(v))$("cat").value=v}
-const delMesPagos=(k)=>{const n=diasMes(k);return D.pagos.map(p=>({...p,d:Math.min(p.dia,n),ok:!!(p.pagados&&p.pagados[k])})).sort((a,b)=>a.d-b.d)};
+const delMesPagos=(k)=>{const n=diasMes(k);return D.pagos.map(p=>{const f=p.fechas&&p.fechas[k],m=p.montos&&p.montos[k];return{...p,d:Math.min(f||p.dia,n),monto:m>0?m:p.monto,cambiado:!!(f||m>0),ok:!!(p.pagados&&p.pagados[k])}}).sort((a,b)=>a.d-b.d)};
 
 function rInicio(){
-  const movs=D.movs;
-  $("saldo").textContent=mx.format(sum(movs,m=>m.tipo==="ingreso"?m.monto:-m.monto));
-  const dm=movs.filter(m=>ym(m.fecha)===mes);
-  const ing=sum(dm.filter(m=>m.tipo==="ingreso"),m=>m.monto),gas=sum(dm.filter(m=>m.tipo==="gasto"),m=>m.monto);
-  const act=mes===ym(hoy()),mc=mesNombre(mes,1);
-  $("lIn").textContent=act?"Entró este mes":"Entró en "+mc;$("lOut").textContent=act?"Salió este mes":"Salió en "+mc;$("lNet").textContent=act?"Te quedó":"Quedó en "+mc;
-  $("fIn").textContent=mx0.format(ing);$("fOut").textContent=mx0.format(gas);$("fNet").textContent=mx0.format(ing-gas);
-  $("mesTit").textContent=mesNombre(mes);
-  // próximos pagos
-  const h=hoy(),k=ym(h),pend=delMesPagos(k).filter(p=>!p.ok&&p.d>=+h.slice(8)).slice(0,3);
-  const venc=delMesPagos(k).filter(p=>!p.ok&&p.d<+h.slice(8)).length;
+  const h=hoy(),k=ym(h),l=delMesPagos(k);
+  $("saldo").textContent=mx.format(sum(l.filter(p=>!p.ok),p=>p.monto));
+  $("fAh").textContent=mx0.format(sum(D.ahorros,a=>a.monto));
+  $("fDeb").textContent=mx0.format(sum(D.prestamos,p=>Math.max(0,p.monto-sum(D.abonos.filter(a=>a.prestamo===p.id),a=>a.monto))));
+  $("fInv").textContent=mx0.format(sum(D.inversiones,i=>calc(i.monto,i.tasa,12,!!i.reinv).mes));
+  const pend=l.filter(p=>!p.ok&&p.d>=+h.slice(8)).slice(0,3),venc=l.filter(p=>!p.ok&&p.d<+h.slice(8)).length;
   $("prox").hidden=!(pend.length||venc);
   $("prox").innerHTML=(venc?`Tienes <b>${venc}</b> pago${venc>1?"s":""} atrasado${venc>1?"s":""} este mes. `:"")+(pend.length?"Próximos: "+pend.map(p=>`${esc(p.nombre)} el ${p.d} (${esc(mx0.format(p.monto))})`).join(", ")+". ":"")+`<a href="#pagos">Ver pagos</a>`;
-  // gráfico
-  const meses=[...Array(6)].map((_,i)=>sumaMes(mes,i-5));
-  const dat=meses.map(k=>{const xs=movs.filter(m=>ym(m.fecha)===k);return{k,i:sum(xs.filter(m=>m.tipo==="ingreso"),m=>m.monto),g:sum(xs.filter(m=>m.tipo==="gasto"),m=>m.monto)}});
-  const max=Math.max(1,...dat.flatMap(d=>[d.i,d.g]));
-  $("bars").innerHTML=dat.map(d=>`<div class="col${d.k===mes?" sel":""}" data-k="${d.k}" title="${esc(mesNombre(d.k))}: entró ${esc(mx0.format(d.i))}, salió ${esc(mx0.format(d.g))}"><i class="ci" style="height:${d.i/max*100}%"></i><i class="co" style="height:${d.g/max*100}%"></i></div>`).join("");
-  $("labs").innerHTML=dat.map(d=>`<span>${esc(mesNombre(d.k,1))}</span>`).join("");
-  // presupuesto
-  const pres={};D.presup.forEach(p=>pres[p.cat]=p.monto);
-  const gc={};dm.filter(m=>m.tipo==="gasto").forEach(m=>gc[m.cat]=(gc[m.cat]||0)+m.monto);
-  const cats=[...new Set([...CATS.gasto.filter(c=>pres[c]>0),...Object.keys(gc)])].sort((a,b)=>(gc[b]||0)-(gc[a]||0));
-  const ptot=sum(Object.values(pres));
-  const fila=(n,g,p)=>{const pct=p?g/p*100:0,over=p&&g>p;return `<div class="bar"><div class="h"><span>${esc(n)}</span><b>${esc(mx0.format(g))}${p?" de "+esc(mx0.format(p)):""}</b></div>${p?`<div class="tr"><div class="${over?"r":pct>80?"":"g"}" style="width:${Math.min(100,pct)}%"></div></div>${over?`<div class="over">Te pasaste por ${esc(mx0.format(g-p))}</div>`:""}`:`<div class="tr"><div style="width:${gas?g/gas*100:0}%;opacity:.35"></div></div>`}</div>`};
-  $("presu").innerHTML=(ptot?`<div class="bar" style="margin-bottom:18px"><div class="h"><span><b>Total del mes</b></span><b>${esc(mx0.format(gas))} de ${esc(mx0.format(ptot))}</b></div><div class="tr" style="height:16px"><div class="${gas>ptot?"r":"g"}" style="width:${Math.min(100,gas/ptot*100)}%"></div></div><div class="nota" style="margin:0">${gas>ptot?`<span class="over">Vas ${esc(mx0.format(gas-ptot))} arriba de tu presupuesto</span>`:`Te quedan ${esc(mx0.format(ptot-gas))} para gastar`}</div></div>`:`<div class="vacio">Aún no pones presupuesto. Toca "Ajustar mi presupuesto" para decir cuánto quieres gastar al mes en cada cosa.</div>`)
-    +cats.map(c=>fila(c,gc[c]||0,pres[c]||0)).join("");
-  // lista
-  const q=$("buscar").value.trim().toLowerCase();
-  const l=dm.filter(m=>!q||((m.desc||"")+" "+m.cat).toLowerCase().includes(q)).sort((a,b)=>b.fecha.localeCompare(a.fecha)||(b.creado||0)-(a.creado||0));
-  $("lista").innerHTML=l.length?l.map(m=>`<li class="it"><div><div>${esc(m.desc||m.cat)}</div><div class="d">${esc(m.cat)} · ${esc(fCorta(m.fecha))}</div></div><div class="m ${m.tipo==="ingreso"?"pos":""}">${m.tipo==="ingreso"?"+":"−"}${esc(mx.format(m.monto))}</div><div class="acc"><button type="button" class="mini" data-ed="${esc(m.id)}">Cambiar</button><button type="button" class="mini" data-del="${esc(m.id)}">Borrar</button></div></li>`).join(""):`<li class="vacio">${q?"Nada coincide con tu búsqueda.":"No hay movimientos este mes. Anota el primero arriba."}</li>`;
 }
-function presuEditor(){const pres={};D.presup.forEach(p=>pres[p.cat]=p.monto);$("presuIns").innerHTML=CATS.gasto.map((c,i)=>`<div class="f"><label for="pb${i}">${esc(c)}</label><input id="pb${i}" type="number" inputmode="decimal" min="0" step="1" placeholder="$0" value="${pres[c]||""}"></div>`).join("")}
-$("presuEd").addEventListener("toggle",()=>{if($("presuEd").open)presuEditor()});
-$("presuForm").addEventListener("submit",async e=>{e.preventDefault();const pres={};D.presup.forEach(p=>pres[p.cat]=p.monto);
-  for(const [i,c] of CATS.gasto.entries()){const v=num("pb"+i);if(v!==(pres[c]||0))await put("presup",{id:keyCat(c),cat:c,monto:v})}
-  $("presuEd").open=false;aviso("Presupuesto guardado")});
-
-function limpiar(){editId=null;$("monto").value="";$("desc").value="";$("fecha").value=hoy();$("guardar").textContent="Guardar";$("cancelar").hidden=true;$("ftit").textContent="Anotar un movimiento"}
-$("form").addEventListener("submit",async e=>{e.preventDefault();const monto=num("monto");if(!(monto>0)){$("monto").focus();return}
-  const viejo=D.movs.find(x=>x.id===editId);
-  const m={id:editId||nid("m"),tipo:document.querySelector("input[name=tipo]:checked").value,monto,cat:$("cat").value,fecha:$("fecha").value||hoy(),desc:$("desc").value.trim(),creado:viejo?.creado||Date.now()};
-  $("guardar").disabled=true;try{await put("movs",m);mes=ym(m.fecha);limpiar();render();aviso(viejo?"Cambio guardado":"Guardado")}catch(e){}$("guardar").disabled=false});
-document.querySelectorAll("input[name=tipo]").forEach(r=>r.addEventListener("change",llenarCats));
-$("cancelar").addEventListener("click",limpiar);
-$("prev").addEventListener("click",()=>{mes=sumaMes(mes,-1);render()});
-$("next").addEventListener("click",()=>{mes=sumaMes(mes,1);render()});
-$("bars").addEventListener("click",e=>{const c=e.target.closest(".col");if(c){mes=c.dataset.k;render()}});
-$("buscar").addEventListener("input",render);
-$("lista").addEventListener("click",async e=>{
-  const ed=e.target.closest("[data-ed]"),dl=e.target.closest("[data-del]");
-  if(ed){const m=D.movs.find(x=>x.id===ed.dataset.ed);if(!m)return;editId=m.id;$(m.tipo==="ingreso"?"t-ing":"t-gas").checked=true;llenarCats();if(![...$("cat").options].some(o=>o.value===m.cat))$("cat").insertAdjacentHTML("beforeend",`<option>${esc(m.cat)}</option>`);$("cat").value=m.cat;$("monto").value=m.monto;$("fecha").value=m.fecha;$("desc").value=m.desc||"";$("guardar").textContent="Guardar cambio";$("cancelar").hidden=false;$("ftit").textContent="Cambiar movimiento";$("ftit").scrollIntoView({behavior:"smooth"});}
-  if(dl){const m=D.movs.find(x=>x.id===dl.dataset.del);if(m)borrar([["movs",m]],"Movimiento borrado").catch(()=>{})}
-});
 
 /* ---------- pagos ---------- */
 function rPagos(){
@@ -432,16 +352,24 @@ function rPagos(){
   $("pCal").innerHTML=cal(pMes,(ds,d)=>{const xs=l.filter(p=>p.d===d);if(!xs.length)return;const pend=xs.filter(p=>!p.ok);return{cls:pend.length?"pend":"ok",html:`<small>${esc(mx0.format(sum(xs,p=>p.monto)))}</small>`,aria:xs.map(p=>p.nombre+(p.ok?" pagado":" pendiente")).join(", ")}},pSel);
   const vis=pSel?l.filter(p=>p.d===+pSel.slice(8)):l;
   $("pListTit").textContent=pSel?"Pagos del "+fCorta(pSel):"Lista de pagos";
-  $("pLista").innerHTML=(pSel?`<li class="it"><button type="button" class="mini" id="pTodos">Ver todo el mes</button></li>`:"")+(vis.length?vis.map(p=>{const ds=pMes+"-"+pad(p.d);const tarde=!p.ok&&ds<h;return `<li class="it"><div><div>${esc(p.nombre)}</div><div class="d">${esc(p.tipo)} · día ${p.d}${tarde?' · <span class="neg">atrasado</span>':""}</div></div><div class="m ${p.ok?"pos":tarde?"neg":""}">${esc(mx.format(p.monto))}</div><div class="acc"><button type="button" class="${p.ok?"mini":"go"}" data-pay="${esc(p.id)}">${p.ok?"Pagado ✓ (quitar)":"Marcar como pagado"}</button><button type="button" class="mini" data-pdel="${esc(p.id)}">Borrar</button></div></li>`}).join(""):`<li class="vacio">${D.pagos.length?"No hay pagos este día.":"Aún no agregas pagos. Agrega tus deudas de banco y servicios abajo."}</li>`);
+  $("pLista").innerHTML=(pSel?`<li class="it"><button type="button" class="mini" id="pTodos">Ver todo el mes</button></li>`:"")+(vis.length?vis.map(p=>{const ds=pMes+"-"+pad(p.d);const tarde=!p.ok&&ds<h;return `<li class="it"><div><div>${esc(p.nombre)}</div><div class="d">${esc(p.tipo)} · día ${p.d}${p.cambiado?" (solo este mes)":""}${tarde?' · <span class="neg">atrasado</span>':""}</div></div><div class="m ${p.ok?"pos":tarde?"neg":""}">${esc(mx.format(p.monto))}</div><div class="acc"><button type="button" class="${p.ok?"mini":"go"}" data-pay="${esc(p.id)}">${p.ok?"Pagado ✓ (quitar)":"Marcar como pagado"}</button><button type="button" class="mini" data-pfe="${esc(p.id)}">Cambiar fecha de este mes</button><button type="button" class="mini" data-pdel="${esc(p.id)}">Borrar</button></div>${pEdit===p.id?`<div class="acc box" style="display:grid;gap:10px;padding:12px"><div class="row2"><div class="f"><label for="pfd">Día de pago en ${esc(mesNombre(pMes,1))}</label><input id="pfd" type="number" inputmode="numeric" min="1" max="${diasMes(pMes)}" value="${p.d}"></div><div class="f"><label for="pfm">Cantidad este mes</label><input id="pfm" type="number" inputmode="decimal" min="0.01" step="0.01" value="${p.monto}"></div></div><div class="btns"><button type="button" class="primary" data-pfs="${esc(p.id)}">Guardar</button><button type="button" class="ghost" data-pfx="1">Cancelar</button></div>${p.cambiado?`<button type="button" class="mini" data-pfr="${esc(p.id)}">Volver al día y cantidad normales (día ${Math.min(p.dia,diasMes(pMes))}, ${esc(mx0.format(D.pagos.find(x=>x.id===p.id).monto))})</button>`:""}</div>`:""}</li>`}).join(""):`<li class="vacio">${D.pagos.length?"No hay pagos este día.":"Aún no agregas pagos. Agrega tus deudas de banco y servicios abajo."}</li>`);
 }
-$("pPrev").addEventListener("click",()=>{pMes=sumaMes(pMes,-1);pSel=null;rPagos()});
-$("pNext").addEventListener("click",()=>{pMes=sumaMes(pMes,1);pSel=null;rPagos()});
+$("pPrev").addEventListener("click",()=>{pMes=sumaMes(pMes,-1);pSel=null;pEdit=null;rPagos()});
+$("pNext").addEventListener("click",()=>{pMes=sumaMes(pMes,1);pSel=null;pEdit=null;rPagos()});
 $("pCal").addEventListener("click",e=>{const b=e.target.closest("[data-dia]");if(b){pSel=pSel===b.dataset.dia?null:b.dataset.dia;rPagos()}});
 $("pLista").addEventListener("click",async e=>{
   if(e.target.id==="pTodos"){pSel=null;rPagos();return}
   const py=e.target.closest("[data-pay]"),dl=e.target.closest("[data-pdel]");
   if(py){const p=D.pagos.find(x=>x.id===py.dataset.pay);if(!p)return;const pg={...(p.pagados||{})};if(pg[pMes])delete pg[pMes];else pg[pMes]=hoy();py.disabled=true;try{await put("pagos",{...p,pagados:pg})}catch(e){py.disabled=false}}
   if(dl){const p=D.pagos.find(x=>x.id===dl.dataset.pdel);if(p)borrar([["pagos",p]],"Pago borrado").catch(()=>{})}
+  const fe=e.target.closest("[data-pfe]"),fs=e.target.closest("[data-pfs]"),fr=e.target.closest("[data-pfr]");
+  if(e.target.closest("[data-pfx]")){pEdit=null;rPagos();return}
+  if(fe){pEdit=pEdit===fe.dataset.pfe?null:fe.dataset.pfe;rPagos();$("pfd")?.focus();return}
+  if(fs||fr){const p=D.pagos.find(x=>x.id===(fs||fr).dataset[fs?"pfs":"pfr"]);if(!p)return;const fechas={...(p.fechas||{})},montos={...(p.montos||{})};
+    if(fr){delete fechas[pMes];delete montos[pMes]}
+    else{const d=Math.round(num("pfd")),m=num("pfm");if(!(d>=1&&d<=diasMes(pMes))){$("pfd").focus();return}if(!(m>0)){$("pfm").focus();return}
+      if(d!==Math.min(p.dia,diasMes(pMes)))fechas[pMes]=d;else delete fechas[pMes];if(m!==p.monto)montos[pMes]=m;else delete montos[pMes]}
+    pEdit=null;try{await put("pagos",{...p,fechas,montos});aviso(fr?"Regresó a lo normal":"Fecha de "+mesNombre(pMes,1)+" guardada")}catch(e){}}
 });
 $("pForm").addEventListener("submit",async e=>{e.preventDefault();const dia=Math.round(num("pDia")),monto=num("pMonto");if(!(dia>=1&&dia<=31)){$("pDia").focus();return}if(!(monto>0)){$("pMonto").focus();return}
   try{await put("pagos",{id:nid("p"),nombre:$("pNom").value.trim(),tipo:$("pTipo").value,dia,monto,pagados:{},creado:Date.now()});$("pNom").value="";$("pDia").value="";$("pMonto").value="";$("pAdd").open=false;aviso("Pago agregado")}catch(e){}});
@@ -527,7 +455,7 @@ document.querySelector("nav").addEventListener("click",e=>{const a=e.target.clos
 
 function render(){rInicio();rPagos();rAhorros();rPrestamo();rInv()}
 
-$("fecha").value=hoy();$("abFecha").value=hoy();llenarCats();ir();rCalc();render();
+$("abFecha").value=hoy();ir();rCalc();render();
 
 estado(navigator.onLine?"Guardado en tu celular":"Sin internet · guardado en tu celular");
 addEventListener("online",()=>estado("Guardado en tu celular"));addEventListener("offline",()=>estado("Sin internet · guardado en tu celular"));
